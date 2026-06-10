@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Netflix Movie Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="navbar">
+    <h1>BINGE BUDDY</h1>
+</div>
+
+<div class="hero">
+
+    <div class="hero-content">
+        <h1>BINGE BUDDY</h1>
+
+        <p>Smart Recommendations. Endless Entertainment.</p>
+
+        <div class="search-box">
+            <input type="text" id="movie" placeholder="Enter movie name...">
+            <button onclick="recommendMovie()">Search</button>
+        </div>
+    </div>
+
+</div>
+
+<div id="results" class="results"></div>
+
+<div class="footer">
+    Built by Nishant Dubey | Movie Recommendation System
+</div>
+
+<script>
+
+async function recommendMovie() {
+
+    let movie = document.getElementById("movie").value.trim();
+
+    if(movie === ""){
+        alert("Please enter a movie name");
+        return;
+    }
+
+    const response = await fetch("/recommend", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            movie: movie
+        })
+    });
+
+    const data = await response.json();
+    console.log("Movies received:", data.length);
+
+    let results = document.getElementById("results");
+
+    results.innerHTML = "";
+
+    if(data.length === 0){
+        results.innerHTML = `
+        <h2 style="text-align:center;width:100%;">
+            No movies found
+        </h2>`;
+        return;
+    }
+
+    data.forEach(movie => {
+
+        results.innerHTML += `
+        <div class="card">
+
+            <div class="poster-container">
+                <img class="poster"
+                     src="${movie.poster}"
+                     alt="${movie.title}"
+                     onerror="this.src='https://via.placeholder.com/300x450?text=Poster+Not+Available'">
+            </div>
+
+            <div class="card-content">
+
+                <h3>${movie.title}</h3>
+
+                <p class="rating">
+                    ⭐ ${movie.rating}
+                </p>
+
+                <p class="genre">
+                    🎭 ${movie.genres}
+                </p>
+
+                <p class="overview">
+                    ${movie.overview.substring(0,150)}...
+                </p>
+
+            </div>
+
+        </div>
+        `;
+    });
+
+    results.scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+document.getElementById("movie").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        recommendMovie();
+    }
+});
+
+</script>
+
+</body>
+</html>
